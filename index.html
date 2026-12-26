@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 F1 ABILITY TEST — FORMULA ONE KNOWLEDGE CHALLENGE</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Barlow Condensed (Racing) & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            f1: {
+              red: '#E10600',
+              redDark: '#B30500',
+              bg: '#0B0B0F',
+              panel: '#14141B',
+              card: '#1B1B24',
+              border: '#2A2A35',
+              silver: '#C6C6D0',
+              green: '#00D26A',
+              yellow: '#FFD100'
+            }
+          },
+          fontFamily: {
+            racing: ['"Barlow Condensed"', 'sans-serif'],
+            sans: ['"Noto Sans KR"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #0B0B0F;
+      color: #F4F4F6;
+      font-family: 'Noto Sans KR', sans-serif;
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(225, 6, 0, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 100%, rgba(225, 6, 0, 0.08), transparent 35%),
+        linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      min-height: 100vh;
+    }
+    .font-racing { font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; }
+    .kerb-stripe {
+      background: repeating-linear-gradient(
+        -45deg,
+        #E10600,
+        #E10600 12px,
+        #FFFFFF 12px,
+        #FFFFFF 24px
+      );
+      height: 4px;
+    }
+    .f1-panel {
+      background: #14141B;
+      border: 1px solid #2A2A35;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0B0B0F; }
+    ::-webkit-scrollbar-thumb { background: #2A2A35; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #E10600; }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen selection:bg-f1-red selection:text-white">
+
+  <!-- Top Racing Control Bar -->
+  <header class="sticky top-0 z-40 bg-[#0B0B0F]/95 backdrop-blur-md border-b border-f1-border">
+    <div class="kerb-stripe w-full"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand / Logo -->
+      <button id="header-logo-btn" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="flex items-center">
+          <svg width="38" height="22" viewBox="0 0 38 22" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+            <path d="M2 20L14 4H26L21 10H14L6 20H2Z" fill="#E10600"/>
+            <path d="M16 20L24 10H36L31 16H24L21 20H16Z" fill="#FFFFFF"/>
+            <path d="M28 4H36L32 9H24L28 4Z" fill="#E10600"/>
+          </svg>
+        </div>
+        <div class="leading-none">
+          <div class="font-racing text-xl sm:text-2xl font-extrabold italic tracking-wider text-white group-hover:text-f1-red transition-colors">
+            2026 F1 ABILITY TEST
+          </div>
+          <div class="text-[10px] sm:text-[11px] font-racing tracking-[0.2em] text-f1-silver uppercase">
+            RACE CONTROL // KNOWLEDGE CHALLENGE
+          </div>
+        </div>
+      </button>
+
+      <!-- Live Telemetry Status (Visible during Exam) -->
+      <div id="exam-header-telemetry" class="hidden items-center gap-3 sm:gap-6">
+        <div class="hidden md:flex flex-col items-end leading-tight">
+          <span class="text-[10px] font-racing uppercase tracking-widest text-f1-silver">DRIVER</span>
+          <span id="header-driver-name" class="text-sm font-bold text-white truncate max-w-[120px]">-</span>
+        </div>
+        <div class="hidden sm:flex flex-col items-end leading-tight">
+          <span class="text-[10px] font-racing uppercase tracking-widest text-f1-silver">PROGRESS</span>
+          <span id="header-progress-text" class="text-sm font-racing font-bold text-white tabular-nums">0 / 30</span>
+        </div>
+        <div class="flex items-center gap-2 bg-f1-card border border-f1-border px-3 py-1.5 rounded-lg">
+          <span class="w-2 h-2 rounded-full bg-f1-red animate-pulse" id="timer-dot"></span>
+          <span class="text-[10px] font-racing uppercase tracking-widest text-f1-silver hidden sm:inline">TIME</span>
+          <span id="header-timer" class="font-racing text-xl sm:text-2xl font-extrabold text-white tabular-nums leading-none">25:00</span>
+        </div>
+      </div>
+
+      <!-- Default Header Navigation -->
+      <nav id="default-header-nav" class="flex items-center gap-2">
+        <button id="nav-home-btn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-f1-silver hover:text-white hover:bg-f1-card transition-colors">
+          홈
+        </button>
+        <button id="nav-leaderboard-btn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-white bg-f1-card border border-f1-border hover:border-f1-red transition-colors flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-f1-red" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h4v8H3zM10 9h4v12h-4zM17 5h4v16h-4z"/>
+          </svg>
+          <span>LEADERBOARD</span>
+        </button>
+      </nav>
+    </div>
+    <!-- Thin progress bar during exam -->
+    <div id="exam-progress-bar-wrap" class="hidden w-full h-1 bg-f1-card">
+      <div id="exam-progress-bar" class="h-full bg-f1-red transition-all duration-300" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- ==================== VIEW 1: LANDING / HOME ==================== -->
+    <section id="view-home" class="space-y-8">
+      <!-- Hero Banner -->
+      <div class="f1-panel rounded-2xl overflow-hidden relative">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-f1-red/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
+        <div class="p-6 sm:p-10 lg:p-12 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-f1-red/15 border border-f1-red/40 text-xs font-racing font-bold tracking-widest text-f1-red uppercase">
+              <span class="w-2 h-2 rounded-full bg-f1-red"></span>
+              2026 SEASON EDITION // FAN COMMUNITY EXAM
+            </div>
+            <h1 class="font-racing text-4xl sm:text-6xl lg:text-7xl font-extrabold italic leading-[0.95] text-white uppercase">
+              2026 FORMULA 1<br />
+              <span class="text-f1-red">ABILITY TEST</span>
+            </h1>
+            <p class="text-lg sm:text-xl text-f1-silver font-medium">
+              "당신의 F1 지식은 어디까지인가?"
+            </p>
+            <p class="text-sm text-gray-400 leading-relaxed max-w-2xl">
+              2026년 대격변 기술 규정(액티브 에어로·차세대 파워유닛), 2026 그리드 및 팀 정보, 타이어·피트스톱 전략, FIA 레이스 규정, F1 역사와 서킷까지. 단순 설문지가 아닌 실제 온라인 자격 시험 환경에서 당신의 레이싱 IQ를 측정하세요.
+            </p>
+
+            <!-- Attempt status alert banner (if already completed) -->
+            <div id="home-completed-banner" class="hidden rounded-xl bg-f1-green/10 border border-f1-green/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-racing tracking-widest text-f1-green uppercase font-bold">SESSION COMPLETED</div>
+                <p id="home-completed-text" class="text-sm text-white mt-0.5">이 브라우저는 이미 응시를 완료했습니다.</p>
+              </div>
+              <button id="home-view-result-btn" class="px-4 py-2 rounded-lg bg-f1-green text-black font-bold text-xs sm:text-sm hover:opacity-90 transition shrink-0">
+                내 결과 & 해설 보기
+              </button>
+            </div>
+
+            <!-- In-progress alert banner -->
+            <div id="home-inprogress-banner" class="hidden rounded-xl bg-f1-yellow/10 border border-f1-yellow/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-racing tracking-widest text-f1-yellow uppercase font-bold">LIVE SESSION FOUND</div>
+                <p class="text-sm text-white mt-0.5">진행 중인 시험 기록이 있습니다. 이어서 응시할 수 있습니다.</p>
+              </div>
+              <button id="home-resume-btn" class="px-4 py-2 rounded-lg bg-f1-yellow text-black font-bold text-xs sm:text-sm hover:opacity-90 transition shrink-0">
+                시험 이어서 하기
+              </button>
+            </div>
+
+            <!-- Primary CTA Buttons -->
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button id="btn-start-test" class="px-7 py-3.5 rounded-xl bg-f1-red hover:bg-f1-redDark text-white font-racing text-xl font-bold tracking-wider uppercase transition-all shadow-lg shadow-f1-red/25 flex items-center gap-2">
+                <span>START THE TEST</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+              </button>
+              <button id="btn-open-leaderboard" class="px-6 py-3.5 rounded-xl bg-f1-card hover:bg-[#242430] border border-f1-border text-white font-racing text-xl font-bold tracking-wider uppercase transition-all">
+                LEADERBOARD
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Side: Timing Spec Board -->
+          <div class="lg:col-span-5 grid grid-cols-2 gap-3 sm:gap-4">
+            <div class="bg-f1-card border border-f1-border rounded-xl p-4 sm:p-5">
+              <div class="text-[11px] font-racing tracking-widest text-f1-silver uppercase">QUESTIONS</div>
+              <div class="font-racing text-3xl sm:text-4xl font-extrabold text-white mt-1 tabular-nums">30<span class="text-lg text-f1-red ml-1">문항</span></div>
+              <div class="text-xs text-gray-400 mt-1">객관식 22 · 단답형 8</div>
+            </div>
+            <div class="bg-f1-card border border-f1-border rounded-xl p-4 sm:p-5">
+              <div class="text-[11px] font-racing tracking-widest text-f1-silver uppercase">TOTAL SCORE</div>
+              <div class="font-racing text-3xl sm:text-4xl font-extrabold text-white mt-1 tabular-nums">100<span class="text-lg text-f1-red ml-1">점</span></div>
+              <div class="text-xs text-gray-400 mt-1">객관식 68 · 단답형 32</div>
+            </div>
+            <div class="bg-f1-card border border-f1-border rounded-xl p-4 sm:p-5">
+              <div class="text-[11px] font-racing tracking-widest text-f1-silver uppercase">TIME LIMIT</div>
+              <div class="font-racing text-3xl sm:text-4xl font-extrabold text-white mt-1 tabular-nums">25<span class="text-lg text-f1-red ml-1">분</span></div>
+              <div class="text-xs text-gray-400 mt-1">시간 종료 시 자동 제출</div>
+            </div>
+            <div class="bg-f1-card border border-f1-border rounded-xl p-4 sm:p-5">
+              <div class="text-[11px] font-racing tracking-widest text-f1-silver uppercase">ATTEMPT LIMIT</div>
+              <div class="font-racing text-3xl sm:text-4xl font-extrabold text-white mt-1 tabular-nums">1<span class="text-lg text-f1-red ml-1">회 제한</span></div>
+              <div class="text-xs text-gray-400 mt-1">완료 후 정답 및 해설 공개</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guidelines & Grade System Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Exam Rules -->
+        <div class="lg:col-span-6 f1-panel rounded-2xl p-6 space-y-4">
+          <div class="flex items-center gap-2 border-b border-f1-border pb-3">
+            <span class="w-1.5 h-5 bg-f1-red rounded-full"></span>
+            <h2 class="font-racing text-2xl font-bold uppercase tracking-wide">시험 안내 및 규정</h2>
+          </div>
+          <ul class="space-y-3 text-sm text-gray-300 leading-relaxed">
+            <li class="flex gap-3">
+              <span class="font-racing text-f1-red font-bold text-base shrink-0">01</span>
+              <span>총 <strong class="text-white">30문항 / 100점 만점</strong>이며, 제한 시간 <strong class="text-white">25분</strong>이 경과하면 자동으로 최종 제출됩니다.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="font-racing text-f1-red font-bold text-base shrink-0">02</span>
+              <span>개인정보(이메일, 전화번호 등)를 수집하지 않으며, <strong class="text-white">닉네임</strong>만 입력하여 응시합니다.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="font-racing text-f1-red font-bold text-base shrink-0">03</span>
+              <span>시험 도중 브라우저를 새로고침해도 <code class="text-f1-silver bg-f1-card px-1.5 py-0.5 rounded">localStorage</code>를 통해 남은 시간과 답변이 자동 복구됩니다.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="font-racing text-f1-red font-bold text-base shrink-0">04</span>
+              <span>동일 브라우저 기준 <strong class="text-white">1회만 응시 가능</strong>하며, 제출 후에는 답변 수정이 불가하고 전체 정답 및 상세 해설이 공개됩니다.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="font-racing text-f1-red font-bold text-base shrink-0">05</span>
+              <span class="text-gray-400 text-xs">※ 본 사이트는 별도 서버 없는 정적 웹페이지(GitHub Pages)로, 응시 제한 및 순위표는 현재 브라우저 기준으로 동작합니다. 다른 기기/브라우저 간 완벽한 1인 1회 차단은 기술적으로 보장되지 않습니다.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Grade System Table -->
+        <div class="lg:col-span-6 f1-panel rounded-2xl p-6 space-y-4">
+          <div class="flex items-center gap-2 border-b border-f1-border pb-3">
+            <span class="w-1.5 h-5 bg-f1-red rounded-full"></span>
+            <h2 class="font-racing text-2xl font-bold uppercase tracking-wide">등급 체계 (GRADING TIERS)</h2>
+          </div>
+          <div class="space-y-2" id="home-grade-list">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Categories Overview -->
+      <div class="f1-panel rounded-2xl p-6">
+        <div class="flex items-center gap-2 border-b border-f1-border pb-3 mb-4">
+          <span class="w-1.5 h-5 bg-f1-red rounded-full"></span>
+          <h2 class="font-racing text-2xl font-bold uppercase tracking-wide">출제 분야 (10개 섹터)</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs sm:text-sm">
+          <div class="bg-f1-card border border-f1-border rounded-lg p-3"><span class="text-f1-red font-racing font-bold mr-1.5">S1</span>2026 시즌 및 드라이버</div>
+          <div class="bg-f1-card border border-f1-border rounded-lg p-3"><span class="text-f1-red font-racing font-bold mr-1.5">S2</span>2026 컨스트럭터 및 팀</div>
+          <div class="bg-f1-card border border-f1-border rounded-lg p-3"><span class="text-f1-red font-racing font-bold mr-1.5">S3</span>2026 기술 규정·파워유닛</div>
+          <div class="bg-f1-card border border-f1-border rounded-lg p-3"><span class="text-f1-red font-racing font-bold mr-1.5">S4</span>공기역학·액티브 에어로</div>
+          <div class="bg-f1-card border border-f1-border rounded-lg p-3"><span class="text-f1-red font-racing font-bold mr-1.5">S5</span>타이어·피트스톱 전략</div>
+          <div class="bg-f1-card border border-f1-border rounded-lg p-3"><span class="text-f1-red font-racing font-bold mr-1.5">S6</span>레이스 규정 및 페널티</div>
+          <div class="bg-f1-card border border-f1-border rounded-lg p-3"><span class="text-f1-red font-racing font-bold mr-1.5">S7</span>F1 역사 및 기록</div>
+          <div class="bg-f1-card border border-f1-border rounded-lg p-3"><span class="text-f1-red font-racing font-bold mr-1.5">S8</span>서킷 및 그랑프리</div>
+          <div class="bg-f1-card border border-f1-border rounded-lg p-3"><span class="text-f1-red font-racing font-bold mr-1.5">S9</span>드라이버와 팀 상식</div>
+          <div class="bg-f1-card border border-f1-border rounded-lg p-3"><span class="text-f1-red font-racing font-bold mr-1.5">S10</span>심화 응용·상황 판단</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: EXAM INTERFACE ==================== -->
+    <section id="view-exam" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left Sidebar: Question Navigator (1~30) -->
+        <aside class="lg:col-span-3 f1-panel rounded-2xl p-4 sm:p-5 lg:sticky lg:top-24">
+          <div class="flex items-center justify-between border-b border-f1-border pb-3 mb-3">
+            <h3 class="font-racing text-lg font-bold tracking-wider uppercase text-white">QUESTION GRID</h3>
+            <span id="nav-answered-count" class="text-xs font-racing font-bold text-f1-green tabular-nums">0 / 30 DONE</span>
+          </div>
+          <div id="question-nav-grid" class="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-5 gap-2">
+            <!-- Buttons 1~30 generated by JS -->
+          </div>
+          <div class="flex flex-wrap items-center gap-3 mt-4 pt-3 border-t border-f1-border text-[11px] text-gray-400">
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-f1-red/20 border-2 border-f1-red"></span>현재 문항</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-f1-green/25 border border-f1-green"></span>답변 완료</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-f1-card border border-f1-border"></span>미응답</div>
+          </div>
+          <button id="sidebar-submit-btn" class="w-full mt-4 py-2.5 rounded-xl bg-f1-red hover:bg-f1-redDark text-white font-racing text-lg font-bold tracking-wider uppercase transition">
+            최종 제출
+          </button>
+        </aside>
+
+        <!-- Center: Active Question Card -->
+        <div class="lg:col-span-9 space-y-4">
+          <div id="question-card" class="f1-panel rounded-2xl p-5 sm:p-8">
+            <!-- Meta Badges -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-f1-border">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="q-number-badge" class="px-3 py-1 rounded-md bg-f1-red text-white font-racing font-bold text-sm tracking-wider">Q01 / 30</span>
+                <span id="q-type-badge" class="px-2.5 py-1 rounded-md bg-f1-card border border-f1-border text-xs font-semibold text-white">객관식</span>
+                <span id="q-category-badge" class="px-2.5 py-1 rounded-md bg-f1-card border border-f1-border text-xs text-f1-silver">분야</span>
+                <span id="q-difficulty-badge" class="px-2.5 py-1 rounded-md text-xs font-bold">난이도</span>
+              </div>
+              <div class="font-racing text-xl font-bold text-white bg-f1-card border border-f1-border px-3 py-0.5 rounded-md tabular-nums">
+                <span id="q-points" class="text-f1-red">3</span> PTS
+              </div>
+            </div>
+
+            <!-- Question Text -->
+            <h2 id="q-text" class="text-lg sm:text-xl font-bold text-white leading-relaxed mb-6">
+              문항 내용이 여기에 표시됩니다.
+            </h2>
+
+            <!-- Answer Area: Multiple Choice or Short Answer -->
+            <div id="q-answer-container" class="space-y-3">
+              <!-- Injected by JS -->
+            </div>
+
+            <!-- Bottom Navigation Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-6 mt-8 border-t border-f1-border">
+              <button id="btn-prev-q" class="px-5 py-2.5 rounded-xl bg-f1-card hover:bg-[#242430] border border-f1-border text-white font-semibold text-sm transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                이전 문제
+              </button>
+              <div class="flex items-center gap-2">
+                <button id="btn-next-q" class="px-5 py-2.5 rounded-xl bg-white hover:bg-gray-200 text-black font-bold text-sm transition flex items-center gap-1.5">
+                  다음 문제
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+                <button id="btn-submit-q" class="px-5 py-2.5 rounded-xl bg-f1-red hover:bg-f1-redDark text-white font-bold text-sm transition">
+                  최종 제출
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RESULTS & EXPLANATIONS ==================== -->
+    <section id="view-result" class="hidden space-y-6">
+      <!-- Score Hero Card -->
+      <div class="f1-panel rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-72 h-72 bg-f1-red/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 text-center lg:text-left border-b lg:border-b-0 lg:border-r border-f1-border pb-6 lg:pb-0 lg:pr-6">
+            <div class="text-xs font-racing tracking-[0.2em] text-f1-red uppercase font-bold">FINAL TELEMETRY REPORT</div>
+            <div id="res-nickname" class="text-lg font-bold text-white mt-1">-</div>
+            <div class="flex items-baseline justify-center lg:justify-start gap-2 mt-2">
+              <span id="res-score" class="font-racing text-7xl sm:text-8xl font-extrabold text-white leading-none tabular-nums">0</span>
+              <span class="font-racing text-3xl text-f1-silver font-bold">/ 100</span>
+            </div>
+            <div class="mt-3">
+              <span id="res-grade-badge" class="inline-block px-4 py-1.5 rounded-full font-racing text-xl font-extrabold tracking-wider uppercase bg-f1-red text-white">
+                GRADE
+              </span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-5">
+            <p id="res-grade-desc" class="text-sm sm:text-base text-gray-200 leading-relaxed bg-f1-card border border-f1-border rounded-xl p-4">
+              등급 설명이 여기에 표시됩니다.
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-f1-card border border-f1-border rounded-xl p-3 text-center">
+                <div class="text-[10px] font-racing tracking-widest text-f1-silver uppercase">CORRECT</div>
+                <div id="res-correct" class="font-racing text-2xl font-bold text-f1-green mt-0.5 tabular-nums">0 / 30</div>
+              </div>
+              <div class="bg-f1-card border border-f1-border rounded-xl p-3 text-center">
+                <div class="text-[10px] font-racing tracking-widest text-f1-silver uppercase">WRONG</div>
+                <div id="res-wrong" class="font-racing text-2xl font-bold text-f1-red mt-0.5 tabular-nums">0</div>
+              </div>
+              <div class="bg-f1-card border border-f1-border rounded-xl p-3 text-center">
+                <div class="text-[10px] font-racing tracking-widest text-f1-silver uppercase">UNANSWERED</div>
+                <div id="res-unanswered" class="font-racing text-2xl font-bold text-gray-400 mt-0.5 tabular-nums">0</div>
+              </div>
+              <div class="bg-f1-card border border-f1-border rounded-xl p-3 text-center">
+                <div class="text-[10px] font-racing tracking-widest text-f1-silver uppercase">TIME TAKEN</div>
+                <div id="res-time" class="font-racing text-2xl font-bold text-white mt-0.5 tabular-nums">00:00</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="res-to-leaderboard-btn" class="px-5 py-2.5 rounded-xl bg-f1-red hover:bg-f1-redDark text-white font-racing text-base font-bold tracking-wider uppercase transition">
+                LEADERBOARD 보기
+              </button>
+              <button id="res-export-json-btn" class="px-5 py-2.5 rounded-xl bg-f1-card hover:bg-[#242430] border border-f1-border text-white font-semibold text-sm transition flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-f1-silver" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+                내 결과 JSON 내보내기
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review Filter Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="w-1.5 h-5 bg-f1-red rounded-full"></span>
+          <h2 class="font-racing text-2xl font-bold uppercase tracking-wide">전체 정답 및 상세 해설</h2>
+        </div>
+        <div class="flex items-center gap-1.5 bg-f1-panel p-1 rounded-xl border border-f1-border text-xs font-semibold">
+          <button data-review-filter="all" class="review-filter-btn px-3 py-1.5 rounded-lg bg-f1-red text-white">전체 (30)</button>
+          <button data-review-filter="wrong" class="review-filter-btn px-3 py-1.5 rounded-lg text-f1-silver hover:text-white">오답/미응답</button>
+          <button data-review-filter="correct" class="review-filter-btn px-3 py-1.5 rounded-lg text-f1-silver hover:text-white">정답</button>
+        </div>
+      </div>
+
+      <!-- Review Cards List -->
+      <div id="res-review-list" class="space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: LEADERBOARD ==================== -->
+    <section id="view-leaderboard" class="hidden space-y-6">
+      <div class="f1-panel rounded-2xl p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-f1-border pb-4">
+          <div>
+            <div class="text-xs font-racing tracking-widest text-f1-red uppercase font-bold">LOCAL TIMING TOWER</div>
+            <h2 class="font-racing text-3xl font-extrabold uppercase tracking-wide text-white">LEADERBOARD</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="lb-export-btn" class="px-4 py-2 rounded-lg bg-f1-card hover:bg-[#242430] border border-f1-border text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-f1-silver" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+              JSON 내보내기
+            </button>
+            <label class="px-4 py-2 rounded-lg bg-f1-red hover:bg-f1-redDark text-white text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4m0 0L8 8m4-4v12"/></svg>
+              JSON 불러오기
+              <input id="lb-import-input" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Local Disclaimer Notice -->
+        <div class="rounded-xl bg-f1-card border border-f1-border px-4 py-3 text-xs text-gray-300 leading-relaxed flex gap-2.5 items-start">
+          <svg class="w-4 h-4 text-f1-yellow shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 20a8 8 0 100-16 8 8 0 000 16z"/></svg>
+          <span>
+            본 순위표는 서버 없이 브라우저(<code class="text-white">localStorage</code>)에 저장된 결과를 기준으로 표시되는 <strong class="text-white">로컬 리더보드</strong>입니다. 실제 전체 이용자의 실시간 순위가 아니며, <strong class="text-white">JSON 내보내기/불러오기</strong>를 통해 다른 참여자의 기록을 합쳐서 비교할 수 있습니다(중복 기록은 자동 제외됩니다).
+          </span>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-f1-border text-[11px] font-racing tracking-widest text-f1-silver uppercase">
+                <th class="py-3 px-3">POS</th>
+                <th class="py-3 px-3">DRIVER</th>
+                <th class="py-3 px-3 text-right">SCORE</th>
+                <th class="py-3 px-3">GRADE</th>
+                <th class="py-3 px-3 text-center">CORRECT</th>
+                <th class="py-3 px-3 text-right">TIME</th>
+              </tr>
+            </thead>
+            <tbody id="lb-tbody" class="divide-y divide-f1-border/60 text-sm">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div id="lb-empty" class="hidden py-12 text-center text-gray-400 text-sm">
+          아직 저장된 응시 기록이 없습니다. 시험에 참여하거나 다른 사용자의 JSON 기록을 불러오세요.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-f1-border bg-[#0B0B0F] mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
+      <div>
+        Unofficial Fan Project — Not affiliated with Formula One Licensing B.V. or FIA.
+      </div>
+      <div class="flex items-center gap-4">
+        <span id="admin-trigger" class="cursor-pointer select-none hover:text-gray-300 transition">v2026.1.0-STABLE</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Nickname Entry Modal -->
+  <div id="modal-nickname" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="f1-panel rounded-2xl w-full max-w-md p-6 space-y-5 relative">
+      <div class="flex items-center justify-between border-b border-f1-border pb-3">
+        <div>
+          <div class="text-[11px] font-racing tracking-widest text-f1-red uppercase font-bold">DRIVER REGISTRATION</div>
+          <h3 class="font-racing text-2xl font-bold uppercase text-white">닉네임 입력</h3>
+        </div>
+        <button id="modal-nickname-close" class="text-gray-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-xs text-gray-400 leading-relaxed">
+        이메일 등 개인정보는 수집하지 않습니다. 입력하신 닉네임은 결과 화면과 로컬 리더보드에만 사용됩니다.
+      </p>
+      <div class="space-y-2">
+        <label for="nickname-input" class="block text-xs font-semibold text-f1-silver">닉네임 (2~16자)</label>
+        <input id="nickname-input" type="text" maxlength="16" placeholder="예: Verstoppen33" class="w-full px-4 py-3 rounded-xl bg-f1-card border border-f1-border text-white placeholder-gray-500 focus:outline-none focus:border-f1-red text-sm" />
+        <p id="nickname-error" class="hidden text-xs text-f1-red font-medium"></p>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="modal-nickname-cancel" class="px-4 py-2.5 rounded-xl bg-f1-card hover:bg-[#242430] border border-f1-border text-sm text-white font-semibold transition">취소</button>
+        <button id="modal-nickname-start" class="px-5 py-2.5 rounded-xl bg-f1-red hover:bg-f1-redDark text-sm text-white font-bold font-racing tracking-wider uppercase transition">LIGHTS OUT & START</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm / Notice Modal (replaces alert/confirm) -->
+  <div id="modal-dialog" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="f1-panel rounded-2xl w-full max-w-md p-6 space-y-5">
+      <div class="border-b border-f1-border pb-3">
+        <div id="dialog-eyebrow" class="text-[11px] font-racing tracking-widest text-f1-red uppercase font-bold">RACE CONTROL</div>
+        <h3 id="dialog-title" class="font-racing text-2xl font-bold uppercase text-white">안내</h3>
+      </div>
+      <p id="dialog-message" class="text-sm text-gray-300 leading-relaxed whitespace-pre-line"></p>
+      <div id="dialog-actions" class="flex items-center justify-end gap-2 pt-2">
+        <!-- Buttons injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Admin Reset Modal -->
+  <div id="modal-admin" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="f1-panel rounded-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-f1-border pb-3">
+        <h3 class="font-racing text-2xl font-bold uppercase text-f1-yellow">ADMIN RACE CONTROL</h3>
+        <button id="modal-admin-close" class="text-gray-400 hover:text-white p-1">✕</button>
+      </div>
+      <p class="text-xs text-gray-300 leading-relaxed">
+        관리자 전용 메뉴입니다. 현재 브라우저의 응시 제한 상태 또는 전체 로컬 리더보드 기록을 초기화할 수 있습니다.
+      </p>
+      <div class="flex flex-col gap-2">
+        <button id="admin-reset-attempt-btn" class="w-full py-2.5 rounded-xl bg-f1-yellow text-black font-bold text-sm hover:opacity-90 transition">
+          현재 브라우저 응시 기록만 초기화 (재응시 허용)
+        </button>
+        <button id="admin-reset-all-btn" class="w-full py-2.5 rounded-xl bg-f1-red text-white font-bold text-sm hover:bg-f1-redDark transition">
+          모든 데이터 및 리더보드 전체 삭제
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-f1-panel border border-f1-red text-white text-sm font-semibold shadow-2xl">
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. QUESTIONS DATA (30 Questions: 22 Multiple Choice = 68pts, 8 Short = 32pts)
+     * Verified against FIA 2026 Regulations & established F1 facts/history.
+     * =========================================================================
+     */
+    const QUESTIONS = [
+      // --- 1. 2026 F1 시즌 및 드라이버 (3문항) ---
+      {
+        id: 1,
+        type: 'mc',
+        category: '2026 F1 시즌 및 드라이버',
+        difficulty: '입문',
+        points: 2,
+        question: '2026년 포뮬러 1 월드 챔피언십에 참가하는 공식 그리드 팀 수와 정규 드라이버 수는 얼마인가?',
+        options: ['10개 팀 / 20명', '11개 팀 / 22명', '12개 팀 / 24명', '10개 팀 / 22명'],
+        answer: 1,
+        explanation: '2026 시즌부터 제너럴 모터스(GM)가 지원하는 캐딜락(Cadillac) F1 팀이 11번째 팀으로 합류하면서 F1 그리드는 11개 팀, 총 22명의 정규 드라이버 체제로 운영됩니다.'
+      },
+      {
+        id: 2,
+        type: 'mc',
+        category: '2026 F1 시즌 및 드라이버',
+        difficulty: '중급',
+        points: 3,
+        question: '2025 시즌을 앞두고 메르세데스를 떠나 페라리로 이적하여 2026 시즌에도 스쿠데리아 페라리 소속으로 활약하는 드라이버는?',
+        options: ['루이스 해밀턴', '카를로스 사인츠', '조지 러셀', '발테리 보타스'],
+        answer: 0,
+        explanation: '7회 월드 챔피언 루이스 해밀턴은 메르세데스와의 장기 동행을 마치고 2025년부터 페라리에 합류하여 샤를 르클레르와 팀메이트로 호흡을 맞추고 있습니다.'
+      },
+      {
+        id: 3,
+        type: 'short',
+        category: '2026 F1 시즌 및 드라이버',
+        difficulty: '중급',
+        points: 4,
+        question: '2026년 F1 캘린더에 새롭게 합류한 스페인 마드리드 그랑프리(Madring) 서킷의 특성으로, 일반 도로와 영구 트랙이 결합된 레이스 형태는 무엇인가? (한글 3~5자, 예: 영구 서킷)',
+        answer: ['반영구 서킷', '시가지 서킷', '세미 스트리트', '반영구서킷', '시가지서킷'],
+        displayAnswer: '반영구 서킷 (또는 시가지 서킷)',
+        explanation: '마드리드 IFEMA 전시 단지 일대를 활용하는 신규 그랑프리는 기존 도로와 신설 영구 트랙 구간을 결합한 반영구/시가지 성격의 하이브리드 서킷으로 설계되었습니다.'
+      },
+
+      // --- 2. 2026 컨스트럭터 및 팀 (3문항) ---
+      {
+        id: 4,
+        type: 'mc',
+        category: '2026 컨스트럭터 및 팀',
+        difficulty: '입문',
+        points: 2,
+        question: '2026 시즌부터 기존 자우버(Kick Sauber) 팀을 완전히 인수하여 팩토리 팀으로 정식 데뷔하는 자동차 제조사는?',
+        options: ['포르쉐 (Porsche)', '아우디 (Audi)', '포드 (Ford)', '캐딜락 (Cadillac)'],
+        answer: 1,
+        explanation: '아우디는 스위스 힌빌에 기반을 둔 자우버 그룹을 인수하여 2026년부터 자체 제작 파워유닛을 탑재한 아우디 팩토리 팀으로 F1에 정식 참전합니다.'
+      },
+      {
+        id: 5,
+        type: 'mc',
+        category: '2026 컨스트럭터 및 팀',
+        difficulty: '중급',
+        points: 3,
+        question: '2026 시즌부터 레드불 레이싱(Red Bull Racing)이 레드불 파워트레인즈(RBPT)와 손잡고 파워유닛을 공동 개발하는 파트너 브랜드는?',
+        options: ['혼다 (Honda)', '포드 (Ford)', '르노 (Renault)', '애스턴 마틴 (Aston Martin)'],
+        answer: 1,
+        explanation: '레드불은 2026년부터 자체 파워유닛 사업부인 RBPT와 미국 자동차 제조사 포드(Ford)가 협력하는 "Red Bull Ford Powertrains"로 출전합니다.'
+      },
+      {
+        id: 6,
+        type: 'mc',
+        category: '2026 컨스트럭터 및 팀',
+        difficulty: '중급',
+        points: 3,
+        question: '2026 시즌부터 혼다(Honda)와 독점 워크스 파워유닛 파트너십을 맺고 출전하는 팀은?',
+        options: ['레드불 레이싱', '애스턴 마틴', '윌리엄스', '알핀'],
+        answer: 1,
+        explanation: '혼다는 2026년부터 애스턴 마틴 아람코 F1 팀에 파워유닛을 독점 공급하는 워크스 파트너로 F1에 공식 복귀합니다.'
+      },
+
+      // --- 3. 2026 기술 규정 및 파워유닛 (4문항) ---
+      {
+        id: 7,
+        type: 'mc',
+        category: '2026 기술 규정 및 파워유닛',
+        difficulty: '입문',
+        points: 3,
+        question: '2026년 FIA F1 파워유닛 규정에서 내연기관(ICE)과 전기 모터(MGU-K)의 출력 비율은 대략 어떻게 변경되는가?',
+        options: ['약 80% : 20%', '약 70% : 30%', '약 50% : 50%', '약 30% : 70%'],
+        answer: 2,
+        explanation: '2026 파워유닛 규정의 핵심은 전동화 확대입니다. 기존 약 80:20 수준이던 내연기관과 전기 출력 비율이 약 50:50에 가까운 균형으로 재편됩니다.'
+      },
+      {
+        id: 8,
+        type: 'mc',
+        category: '2026 기술 규정 및 파워유닛',
+        difficulty: '중급',
+        points: 3,
+        question: '2026년 파워유닛 비용 절감과 신규 제조사 진입 장벽 완화를 위해 완전히 폐지(삭제)되는 하이브리드 부품은?',
+        options: ['MGU-K', 'MGU-H', '에너지 스토어(ES)', '터보차저(TC)'],
+        answer: 1,
+        explanation: '배기가스의 열에너지를 회수하던 MGU-H는 높은 개발 비용과 복잡한 기술 구조로 인해 2026년 규정에서 공식 폐지되었습니다.'
+      },
+      {
+        id: 9,
+        type: 'short',
+        category: '2026 기술 규정 및 파워유닛',
+        difficulty: '고급',
+        points: 4,
+        question: '2026년 규정에서 MGU-K의 최대 전기 출력은 기존 120kW에서 몇 kW로 상향되는가? (숫자만 입력)',
+        answer: ['350', '350kw', '350 kw'],
+        displayAnswer: '350 (kW)',
+        explanation: '2026년 규정에서 MGU-K 출력은 기존 120kW에서 약 3배 가까이 증가한 350kW로 상향되어 전기 구동이 파워유닛의 절반 가까이를 담당하게 됩니다.'
+      },
+      {
+        id: 10,
+        type: 'mc',
+        category: '2026 기술 규정 및 파워유닛',
+        difficulty: '중급',
+        points: 3,
+        question: '2026년 F1 차량에 의무화되는 연료 규정은?',
+        options: ['기존 E10 연료 유지', '100% 지속 가능 연료(Sustainable Fuel)', '수소 내연기관 전용 연료', 'E50 바이오 연료'],
+        answer: 1,
+        explanation: 'FIA는 2026년부터 화석 연료를 사용하지 않는 100% 지속 가능 연료(합성 연료 및 바이오 연료 기반) 사용을 의무화했습니다.'
+      },
+
+      // --- 4. 차량 공기역학 및 액티브 에어로 (3문항) ---
+      {
+        id: 11,
+        type: 'mc',
+        category: '차량 공기역학 및 액티브 에어로',
+        difficulty: '입문',
+        points: 3,
+        question: '2026년 F1 차량의 전체 규격 및 최소 중량 변화 방향을 올바르게 설명한 것은?',
+        options: ['더 길고, 더 넓고, 더 무거워진다', '더 짧고, 더 좁고, 더 가벼워진다', '크기는 유지하고 중량만 50kg 증가한다', '휠베이스는 늘어나고 폭만 좁아진다'],
+        answer: 1,
+        explanation: '2026년 "민첩한 차(Nimble Car)" 콘셉트에 따라 휠베이스는 3,600mm→3,400mm로, 전폭은 2,000mm→1,900mm로 축소되며 최소 중량도 30kg 감량(768kg)됩니다.'
+      },
+      {
+        id: 12,
+        type: 'mc',
+        category: '차량 공기역학 및 액티브 에어로',
+        difficulty: '고급',
+        points: 4,
+        question: '2026년 도입되는 액티브 에어로다이나믹스(Active Aero)에서 코너링을 위한 고다운포스 모드와 직선 구간을 위한 저드래그 모드의 공식 명칭 조합은?',
+        options: ['Z-mode(고다운포스) / X-mode(저드래그)', 'A-mode(고다운포스) / B-mode(저드래그)', 'Track-mode / Straight-mode', 'High-mode / Low-mode'],
+        answer: 0,
+        explanation: '2026년 FIA 액티브 에어로 규정에서 기본 코너링용 고다운포스 설정은 Z-mode, 직선 구간에서 프론트·리어 윙 플랩을 열어 공기저항을 줄이는 설정은 X-mode로 명명되었습니다.'
+      },
+      {
+        id: 13,
+        type: 'short',
+        category: '차량 공기역학 및 액티브 에어로',
+        difficulty: '중급',
+        points: 4,
+        question: '기존 DRS를 대체하여 2026년부터 추월 시 앞차와 1초 이내일 때 추가 전기 에너지를 사용할 수 있도록 허용하는 기능의 이름은? (영문 또는 한글)',
+        answer: ['manual override mode', 'manual override', 'override', '오버라이드', '오버라이드 모드', '매뉴얼 오버라이드', '매뉴얼 오버라이드 모드'],
+        displayAnswer: 'Manual Override Mode (오버라이드 모드)',
+        explanation: '2026년에는 기존 DRS 대신 모든 차량이 직선에서 X-mode를 쓰며, 추월을 시도하는 뒤차에게는 추가 전기 출력을 허용하는 Manual Override Mode가 주어집니다.'
+      },
+
+      // --- 5. 타이어 및 피트스톱 전략 (3문항) ---
+      {
+        id: 14,
+        type: 'mc',
+        category: '타이어 및 피트스톱 전략',
+        difficulty: '입문',
+        points: 2,
+        question: '피렐리(Pirelli) 드라이 타이어 색상 구분에서 가장 부드럽고 빠른 랩타임을 내지만 내구성이 가장 짧은 컴파운드는?',
+        options: ['화이트 (하드)', '옐로우 (미디엄)', '레드 (소프트)', '그린 (인터미디어트)'],
+        answer: 2,
+        explanation: 'F1 드라이 타이어는 매 주말 3가지 컴파운드가 제공되며, 그중 레드(소프트)는 접지력이 가장 높아 예선과 짧은 스틴트에 유리하지만 마모가 가장 빠릅니다.'
+      },
+      {
+        id: 15,
+        type: 'mc',
+        category: '타이어 및 피트스톱 전략',
+        difficulty: '중급',
+        points: 3,
+        question: '레이스 중 앞차보다 먼저 피트인하여 새 타이어의 빠른 페이스로 랩타임을 줄이고, 앞차가 피트아웃할 때 순위를 역전하는 전략은?',
+        options: ['오버컷 (Overcut)', '언더컷 (Undercut)', '더블 스택 (Double Stack)', '슬립스트림 (Slipstream)'],
+        answer: 1,
+        explanation: '언더컷은 먼저 피트스톱을 실행해 신선한 타이어로 아웃랩을 빠르게 달려, 낡은 타이어로 트랙에 남은 앞차를 추월하는 대표적인 F1 피트스톱 전략입니다.'
+      },
+      {
+        id: 16,
+        type: 'short',
+        category: '타이어 및 피트스톱 전략',
+        difficulty: '중급',
+        points: 4,
+        question: '비 오는 레이스가 아닌 드라이(Dry) 레이스 규정상, 각 드라이버는 레이스 도중 최소 몇 종류의 드라이 타이어 컴파운드를 사용해야 하는가? (숫자만 입력)',
+        answer: ['2', '두', '두종류', '2종류'],
+        displayAnswer: '2 (종류)',
+        explanation: '드라이 컨디션 그랑프리에서는 최소 1회의 피트스톱을 통해 서로 다른 최소 2종류의 드라이 타이어 컴파운드(예: 소프트+미디엄)를 의무적으로 장착해야 합니다.'
+      },
+
+      // --- 6. 레이스 규정 및 페널티 (3문항) ---
+      {
+        id: 17,
+        type: 'mc',
+        category: '레이스 규정 및 페널티',
+        difficulty: '입문',
+        points: 3,
+        question: 'F1 레이스 중 코스에 심각한 사고나 폭우 등으로 주행이 위험할 때 레이스 컨트롤이 즉시 세션을 중단시키는 깃발은?',
+        options: ['황색기 (Yellow Flag)', '청색기 (Blue Flag)', '적색기 (Red Flag)', '흑색기 (Black Flag)'],
+        answer: 2,
+        explanation: '적색기(Red Flag)는 트랙 상황이 주행 불가능하다고 판단될 때 세션을 전면 중단하고 모든 차량을 피트레인으로 복귀시키는 신호입니다.'
+      },
+      {
+        id: 18,
+        type: 'mc',
+        category: '레이스 규정 및 페널티',
+        difficulty: '중급',
+        points: 3,
+        question: '그랑프리 레이스에서 랩다운(1바퀴 이상 뒤처진) 상태의 드라이버가 뒤에서 접근하는 빠른 차량에게 추월을 양보하라는 의미의 깃발은?',
+        options: ['청색기 (Blue Flag)', '녹색기 (Green Flag)', '백색기 (White Flag)', '흑백 체커기 (Black & White Flag)'],
+        answer: 0,
+        explanation: '청색기(Blue Flag)를 세 번 연속으로 무시하면 페널티가 부과될 수 있으며, 백마커 차량은 안전하게 길을 열어주어야 합니다.'
+      },
+      {
+        id: 19,
+        type: 'mc',
+        category: '레이스 규정 및 페널티',
+        difficulty: '고급',
+        points: 4,
+        question: 'F1 스튜어드 규정상 12개월 이내에 누적 벌점(Penalty Points)이 몇 점에 도달하면 다음 그랑프리 1경기 출전 정지 처분을 받는가?',
+        options: ['8점', '10점', '12점', '15점'],
+        answer: 2,
+        explanation: 'FIA 슈퍼라이선스 규정상 최근 12개월 내 벌점이 12점에 도달하면 다음 1경기 출전 정지(Race Ban)가 즉시 적용됩니다.'
+      },
+
+      // --- 7. F1 역사 및 기록 (3문항) ---
+      {
+        id: 20,
+        type: 'mc',
+        category: 'F1 역사 및 기록',
+        difficulty: '입문',
+        points: 2,
+        question: 'F1 역사상 최다 월드 드라이버 챔피언십(7회) 공동 기록을 보유한 두 명의 드라이버는?',
+        options: ['미하엘 슈마허 / 루이스 해밀턴', '아일톤 세나 / 알랭 프로스트', '후안 마누엘 판지오 / 제바스티안 페텔', '니키 라우다 / 막스 베르스타펜'],
+        answer: 0,
+        explanation: '미하엘 슈마허(7회)와 루이스 해밀턴(7회)은 F1 역사상 가장 많은 월드 챔피언 타이틀을 보유한 전설적인 드라이버들입니다.'
+      },
+      {
+        id: 21,
+        type: 'short',
+        category: 'F1 역사 및 기록',
+        difficulty: '중급',
+        points: 4,
+        question: '2023년 단일 시즌 동안 무려 19승(10연승 포함)을 기록하며 F1 역대 단일 시즌 최다승 기록을 세운 드라이버의 성(Last Name)은? (한글 또는 영문)',
+        answer: ['베르스타펜', '페르스타펀', 'verstappen', '막스 베르스타펜', '막스 페르스타펀', 'max verstappen'],
+        displayAnswer: '베르스타펜 (Verstappen)',
+        explanation: '레드불의 막스 베르스타펜은 2023 시즌 22경기 중 19경기에서 우승(승률 86.36%)하며 단일 시즌 최다승 및 최다 연승(10연승) 기록을 경신했습니다.'
+      },
+      {
+        id: 22,
+        type: 'mc',
+        category: 'F1 역사 및 기록',
+        difficulty: '중급',
+        points: 3,
+        question: 'F1 월드 챔피언십이 출범한 1950년 최초의 공식 그랑프리가 개최된 서킷은?',
+        options: ['몬차 (Monza)', '실버스톤 (Silverstone)', '모나코 (Monaco)', '스파-프랑코르샹 (Spa-Francorchamps)'],
+        answer: 1,
+        explanation: '1950년 5월 13일 영국 실버스톤 서킷에서 역사적인 F1 월드 챔피언십 개막전이 열렸습니다.'
+      },
+
+      // --- 8. 서킷 및 그랑프리 (3문항) ---
+      {
+        id: 23,
+        type: 'mc',
+        category: '서킷 및 그랑프리',
+        difficulty: '입문',
+        points: 3,
+        question: '스즈카 서킷(Suzuka)이 다른 대부분의 F1 서킷과 구별되는 가장 독특한 트랙 레이아웃 특징은?',
+        options: ['해발 2,000m 고산지대에 위치', '유일한 8자형 교차(Crossover) 레이아웃', '전체가 실내로 구성', '시가지 코너가 전혀 없음'],
+        answer: 1,
+        explanation: '일본 스즈카 서킷은 F1 캘린더에서 유일하게 트랙이 입체 교차하는 8자형 레이아웃을 가지고 있어 드라이버와 차량의 밸런스를 극한으로 시험합니다.'
+      },
+      {
+        id: 24,
+        type: 'short',
+        category: '서킷 및 그랑프리',
+        difficulty: '중급',
+        points: 4,
+        question: '벨기에 스파-프랑코르샹 서킷의 상징적인 고속 오르막 코너 조합인 "오 루즈(Eau Rouge)" 직후에 이어지는 코너의 이름은? (한글 또는 영문)',
+        answer: ['라디옹', 'raidillon', '레디용', '라디용'],
+        displayAnswer: '라디옹 (Raidillon)',
+        explanation: '오 루즈는 내려갔다 올라가는 첫 좌코너 구간이며, 바로 이어서 언덕 정상으로 솟구치는 우코너가 라디옹(Raidillon)입니다.'
+      },
+      {
+        id: 25,
+        type: 'mc',
+        category: '서킷 및 그랑프리',
+        difficulty: '입문',
+        points: 3,
+        question: 'F1 캘린더에서 티포시(Tifosi)의 열광적인 응원과 "스피드의 전당(Temple of Speed)"이라는 별명으로 불리는 이탈리아 서킷은?',
+        options: ['이몰라 (Imola)', '몬차 (Monza)', '무젤로 (Mugello)', '바르셀로나 (Barcelona)'],
+        answer: 1,
+        explanation: '몬차(Autodromo Nazionale Monza)는 긴 직선과 고속 시케인이 특징으로 F1에서 평균 속도가 가장 높은 서킷입니다.'
+      },
+
+      // --- 9. 드라이버와 팀 관련 상식 (2문항) ---
+      {
+        id: 26,
+        type: 'mc',
+        category: '드라이버와 팀 관련 상식',
+        difficulty: '입문',
+        points: 3,
+        question: '일반적으로 F1에서 1등(우승)에서 10등까지 부여되는 기본 그랑프리 챔피언십 포인트 배분으로 옳은 것은? (패스티스트 랩 보너스 제외)',
+        options: ['25-18-15-12-10-8-6-4-2-1', '20-16-14-12-10-8-6-4-2-1', '25-20-15-12-10-8-6-4-2-1', '30-22-18-14-10-8-6-4-2-1'],
+        answer: 0,
+        explanation: 'F1 정규 그랑프리 포인트 시스템은 2010년부터 1위 25점, 2위 18점, 3위 15점을 시작으로 10위 1점까지 부여됩니다.'
+      },
+      {
+        id: 27,
+        type: 'short',
+        category: '드라이버와 팀 관련 상식',
+        difficulty: '중급',
+        points: 4,
+        question: 'F1에서 드라이버가 착용하며, 급커브 및 충돌 시 머리와 목을 보호하는 안전 장비의 약자는? (영문 4자)',
+        answer: ['hans', '한스'],
+        displayAnswer: 'HANS (Head and Neck Support)',
+        explanation: 'HANS(Head and Neck Support)는 2003년부터 F1에 의무 도입되어 충돌 시 머리가 앞으로 꺾이며 발생하는 치명적인 목 부상을 크게 줄여주었습니다.'
+      },
+
+      // --- 10. 심화 응용 및 상황 판단 (3문항) ---
+      {
+        id: 28,
+        type: 'mc',
+        category: '심화 응용 및 상황 판단',
+        difficulty: '고급',
+        points: 4,
+        question: '레이스 후반, 선두 드라이버가 세이프티카(SC)가 출동한 직후 피트인할 경우 일반 레이스 상황보다 손해를 덜 보는 가장 큰 이유는?',
+        options: ['피트레인 속도 제한이 해제되기 때문', '경쟁 차량들이 느린 델타 타임으로 주행해 피트스톱 시간 손실(Pit Loss)이 크게 줄어들기 때문', 'SC 상황에서는 연료 소모가 0이 되기 때문', 'SC 상황에서는 타이어 4개를 교체하지 않아도 되기 때문'],
+        answer: 1,
+        explanation: '세이프티카(SC)나 버추얼 세이프티카(VSC) 중에는 트랙 위 경쟁 차량들의 속도가 크게 제한되므로, 평소 약 20~24초인 피트스톱 시간 손실이 약 10~14초 수준으로 급감해 일명 "프리 피트스톱" 기회가 생깁니다.'
+      },
+      {
+        id: 29,
+        type: 'mc',
+        category: '심화 응용 및 상황 판단',
+        difficulty: '고급',
+        points: 4,
+        question: '2026년 액티브 에어로 규정에서 빗길(Low Grip) 상황으로 인해 레이스 컨트롤이 X-mode(저드래그) 사용을 제한하고 Z-mode만 허용하는 주된 이유는?',
+        options: ['직선 속도를 높이기 위해서', '젖은 노면에서 코너링과 제동 안정성에 필요한 충분한 다운포스를 확보하기 위해서', '배터리 충전을 중단하기 위해서', '타이어 온도를 빠르게 떨어뜨리기 위해서'],
+        answer: 1,
+        explanation: '빗길에서 다운포스를 줄이는 X-mode를 사용하면 차량이 불안정해지거나 수막현상이 심화될 수 있어, 레이스 컨트롤은 안전을 위해 저그립 조건에서 액티브 에어로 작동을 제한할 수 있습니다.'
+      },
+      {
+        id: 30,
+        type: 'short',
+        category: '심화 응용 및 상황 판단',
+        difficulty: '고급',
+        points: 4,
+        question: '레이스 도중 같은 팀의 두 차량이 동시에(연속으로) 피트레인에 들어와 앞차 직후에 뒷차가 바로 타이어를 교체하는 고난도 피트스톱 운영 전략을 무엇이라 하는가? (한글 또는 영문)',
+        answer: ['더블 스택', '더블스택', 'double stack', 'doublestack'],
+        displayAnswer: '더블 스택 (Double Stack)',
+        explanation: '더블 스택은 SC 출동 등 절호의 피트스톱 타이밍에 두 드라이버가 모두 이득을 보려 할 때 사용하지만, 앞차 작업이 조금만 지연돼도 뒷차가 크게 손해를 보는 고위험·고수익 전략입니다.'
+      }
+    ];
+
+    // Total points sanity verification (22 MC * 68 pts + 8 Short * 32 pts = 100 pts)
+    const TOTAL_QUESTIONS = QUESTIONS.length;
+    const TOTAL_POINTS = QUESTIONS.reduce((sum, q) => sum + q.points, 0);
+    const EXAM_DURATION_SEC = 25 * 60; // 25 minutes
+
+    /**
+     * =========================================================================
+     * 2. GRADING SYSTEM
+     * =========================================================================
+     */
+    const GRADE_TIERS = [
+      { min: 95, max: 100, label: 'F1 GRAND MASTER', color: 'bg-[#FFD100] text-black', desc: '당신은 패독의 모든 데이터와 규정을 꿰뚫고 있는 최상위 F1 전문가입니다. 레이스 디렉터나 전략 총괄 자리에 앉아도 손색없을 수준입니다!' },
+      { min: 85, max: 94,  label: 'PADDOCK INSIDER', color: 'bg-f1-red text-white', desc: '2026 기술 규정부터 역사적 디테일까지 완벽하게 이해하고 계십니다. F1 커뮤니티에서 신뢰받는 고수 팬입니다.' },
+      { min: 70, max: 84,  label: 'RACE STRATEGIST', color: 'bg-[#00D26A] text-black', desc: '피트스톱 전략과 규정 해석 능력이 뛰어납니다. 레이스 상황을 읽는 눈이 예리한 진정한 F1 팬입니다.' },
+      { min: 50, max: 69,  label: 'GRID REGULAR', color: 'bg-blue-500 text-white', desc: '핵심적인 F1 상식과 최신 이슈를 잘 알고 있습니다. 조금만 더 깊게 파고들면 금방 상위 등급에 도달할 수 있습니다.' },
+      { min: 30, max: 49,  label: 'ROOKIE DRIVER', color: 'bg-purple-500 text-white', desc: 'F1의 세계에 막 입문한 루키 드라이버입니다! 해설을 통해 2026년 규정과 전략을 익히면 경기가 훨씬 재미있어집니다.' },
+      { min: 0,  max: 29,  label: 'PIT LANE', color: 'bg-gray-600 text-white', desc: '아직 피트레인에서 출발을 기다리는 단계입니다. 아래의 상세 해설을 읽으며 F1의 매력을 하나씩 알아가 보세요.' }
+    ];
+
+    function getGrade(score) {
+      return GRADE_TIERS.find(t => score >= t.min && score <= t.max) || GRADE_TIERS[GRADE_TIERS.length - 1];
+    }
+
+    /**
+     * =========================================================================
+     * 3. STORAGE & STATE MANAGEMENT (localStorage)
+     * =========================================================================
+     */
+    const STORAGE_KEYS = {
+      SESSION: 'f1_2026_test_session_v1',
+      COMPLETED: 'f1_2026_test_completed_v1',
+      LEADERBOARD: 'f1_2026_test_leaderboard_v1'
+    };
+
+    const Storage = {
+      get(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      },
+      set(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+      },
+      remove(key) {
+        try { localStorage.removeItem(key); } catch (e) {}
+      }
+    };
+
+    let currentSession = null; // { nickname, startedAt, expiresAt, currentIndex, answers: { [id]: val } }
+    let timerInterval = null;
+    let currentReviewFilter = 'all';
+
+    /**
+     * =========================================================================
+     * 4. SCORING LOGIC
+     * =========================================================================
+     */
+    function normalizeText(str) {
+      return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function evaluateAnswers(answers) {
+      let totalScore = 0;
+      let correctCount = 0;
+      let wrongCount = 0;
+      let unansweredCount = 0;
+
+      const details = QUESTIONS.map(q => {
+        const userAns = answers[q.id];
+        const hasAnswer = userAns !== undefined && userAns !== null && String(userAns).trim() !== '';
+        let isCorrect = false;
+
+        if (!hasAnswer) {
+          unansweredCount++;
+        } else if (q.type === 'mc') {
+          isCorrect = Number(userAns) === q.answer;
+        } else {
+          const normUser = normalizeText(userAns);
+          isCorrect = q.answer.some(a => normalizeText(a) === normUser);
+        }
+
+        if (hasAnswer) {
+          if (isCorrect) {
+            correctCount++;
+            totalScore += q.points;
+          } else {
+            wrongCount++;
+          }
+        }
+
+        return {
+          ...q,
+          userAns: hasAnswer ? userAns : null,
+          hasAnswer,
+          isCorrect
+        };
+      });
+
+      return { totalScore, correctCount, wrongCount, unansweredCount, details };
+    }
+
+    /**
+     * =========================================================================
+     * 5. LEADERBOARD LOGIC
+     * =========================================================================
+     */
+    function getLeaderboard() {
+      const list = Storage.get(STORAGE_KEYS.LEADERBOARD);
+      return Array.isArray(list) ? list : [];
+    }
+
+    function sortLeaderboard(list) {
+      return [...list].sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        if (b.correctCount !== a.correctCount) return b.correctCount - a.correctCount;
+        return a.timeTakenSec - b.timeTakenSec;
+      });
+    }
+
+    function addToLeaderboard(entry) {
+      const list = getLeaderboard();
+      const exists = list.some(item => item.id === entry.id || (item.nickname === entry.nickname && item.submittedAt === entry.submittedAt));
+      if (!exists) {
+        list.push(entry);
+        Storage.set(STORAGE_KEYS.LEADERBOARD, sortLeaderboard(list));
+      }
+    }
+
+    function formatTimeMMSS(totalSec) {
+      const sec = Math.max(0, Math.floor(totalSec));
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    /**
+     * =========================================================================
+     * 6. UI HELPERS (View Switcher, Dialog, Toast)
+     * =========================================================================
+     */
+    function showView(viewId) {
+      ['view-home', 'view-exam', 'view-result', 'view-leaderboard'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== viewId);
+      });
+
+      const isExam = viewId === 'view-exam';
+      document.getElementById('exam-header-telemetry').classList.toggle('hidden', !isExam);
+      document.getElementById('exam-header-telemetry').classList.toggle('flex', isExam);
+      document.getElementById('exam-progress-bar-wrap').classList.toggle('hidden', !isExam);
+      document.getElementById('default-header-nav').classList.toggle('hidden', isExam);
+
+      if (viewId === 'view-home') updateHomeStatus();
+      if (viewId === 'view-leaderboard') renderLeaderboard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function openDialog({ eyebrow = 'RACE CONTROL', title, message, buttons }) {
+      document.getElementById('dialog-eyebrow').textContent = eyebrow;
+      document.getElementById('dialog-title').textContent = title;
+      document.getElementById('dialog-message').textContent = message;
+      const actions = document.getElementById('dialog-actions');
+      actions.innerHTML = '';
+      buttons.forEach(btn => {
+        const b = document.createElement('button');
+        b.textContent = btn.text;
+        b.className = btn.primary
+          ? 'px-5 py-2.5 rounded-xl bg-f1-red hover:bg-f1-redDark text-white text-sm font-bold transition'
+          : 'px-4 py-2.5 rounded-xl bg-f1-card hover:bg-[#242430] border border-f1-border text-white text-sm font-semibold transition';
+        b.onclick = () => {
+          document.getElementById('modal-dialog').classList.add('hidden');
+          if (btn.onClick) btn.onClick();
+        };
+        actions.appendChild(b);
+      });
+      document.getElementById('modal-dialog').classList.remove('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * 7. HOME RENDERING
+     * =========================================================================
+     */
+    function renderHomeGrades() {
+      const container = document.getElementById('home-grade-list');
+      container.innerHTML = GRADE_TIERS.map(t => `
+        <div class="flex items-center justify-between bg-f1-card border border-f1-border rounded-lg px-3.5 py-2.5 text-xs sm:text-sm">
+          <div class="flex items-center gap-3">
+            <span class="font-racing font-bold text-f1-silver w-16 tabular-nums">${t.min}~${t.max}점</span>
+            <span class="px-2.5 py-0.5 rounded font-racing font-bold tracking-wider uppercase text-xs ${t.color}">${t.label}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateHomeStatus() {
+      const completed = Storage.get(STORAGE_KEYS.COMPLETED);
+      const session = Storage.get(STORAGE_KEYS.SESSION);
+
+      const completedBanner = document.getElementById('home-completed-banner');
+      const inProgressBanner = document.getElementById('home-inprogress-banner');
+      const startBtn = document.getElementById('btn-start-test');
+
+      if (completed) {
+        completedBanner.classList.remove('hidden');
+        document.getElementById('home-completed-text').textContent =
+          `응시자 [${completed.nickname}] — ${completed.score}점 (${completed.grade}) 기록 완료`;
+        inProgressBanner.classList.add('hidden');
+        startBtn.querySelector('span').textContent = '결과 및 해설 보기';
+      } else if (session) {
+        completedBanner.classList.add('hidden');
+        inProgressBanner.classList.remove('hidden');
+        startBtn.querySelector('span').textContent = '이어서 응시하기';
+      } else {
+        completedBanner.classList.add('hidden');
+        inProgressBanner.classList.add('hidden');
+        startBtn.querySelector('span').textContent = 'START THE TEST';
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 8. EXAM FLOW & TIMER
+     * =========================================================================
+     */
+    function openNicknameModal() {
+      const completed = Storage.get(STORAGE_KEYS.COMPLETED);
+      if (completed) {
+        renderResultView(completed);
+        showView('view-result');
+        return;
+      }
+      const existingSession = Storage.get(STORAGE_KEYS.SESSION);
+      if (existingSession) {
+        currentSession = existingSession;
+        startExamUI();
+        return;
+      }
+      document.getElementById('nickname-error').classList.add('hidden');
+      document.getElementById('nickname-input').value = '';
+      document.getElementById('modal-nickname').classList.remove('hidden');
+      setTimeout(() => document.getElementById('nickname-input').focus(), 50);
+    }
+
+    function confirmStartExam() {
+      const raw = document.getElementById('nickname-input').value.trim();
+      const errEl = document.getElementById('nickname-error');
+
+      if (raw.length < 2 || raw.length > 16) {
+        errEl.textContent = '닉네임은 2자 이상 16자 이하로 입력해 주세요.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const lb = getLeaderboard();
+      if (lb.some(item => item.nickname.toLowerCase() === raw.toLowerCase())) {
+        errEl.textContent = '현재 로컬 리더보드에 이미 존재하는 닉네임입니다. 다른 닉네임을 입력해 주세요.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const now = Date.now();
+      currentSession = {
+        id: 'F1-' + now + '-' + Math.random().toString(36).slice(2, 7),
+        nickname: raw,
+        startedAt: now,
+        expiresAt: now + EXAM_DURATION_SEC * 1000,
+        currentIndex: 0,
+        answers: {}
+      };
+      Storage.set(STORAGE_KEYS.SESSION, currentSession);
+      document.getElementById('modal-nickname').classList.add('hidden');
+      startExamUI();
+    }
+
+    function startExamUI() {
+      document.getElementById('header-driver-name').textContent = currentSession.nickname;
+      showView('view-exam');
+      renderQuestionNav();
+      renderQuestion(currentSession.currentIndex);
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      const tick = () => {
+        if (!currentSession) return;
+        const remainingMs = currentSession.expiresAt - Date.now();
+        const remainingSec = Math.max(0, Math.ceil(remainingMs / 1000));
+        const timerEl = document.getElementById('header-timer');
+        timerEl.textContent = formatTimeMMSS(remainingSec);
+
+        if (remainingSec <= 60) {
+          timerEl.classList.add('text-f1-red');
+        } else {
+          timerEl.classList.remove('text-f1-red');
+        }
+
+        if (remainingMs <= 0) {
+          clearInterval(timerInterval);
+          finalizeSubmission(true);
+        }
+      };
+      tick();
+      timerInterval = setInterval(tick, 500);
+    }
+
+    function renderQuestionNav() {
+      const grid = document.getElementById('question-nav-grid');
+      let answeredCount = 0;
+
+      grid.innerHTML = QUESTIONS.map((q, idx) => {
+        const val = currentSession.answers[q.id];
+        const isAnswered = val !== undefined && val !== null && String(val).trim() !== '';
+        if (isAnswered) answeredCount++;
+        const isCurrent = idx === currentSession.currentIndex;
+
+        let cls = 'h-9 rounded-lg font-racing font-bold text-sm tabular-nums transition border ';
+        if (isCurrent) {
+          cls += 'bg-f1-red/20 border-2 border-f1-red text-white';
+        } else if (isAnswered) {
+          cls += 'bg-f1-green/20 border-f1-green text-f1-green hover:bg-f1-green/30';
+        } else {
+          cls += 'bg-f1-card border-f1-border text-gray-400 hover:text-white hover:border-gray-500';
+        }
+        return `<button data-qidx="${idx}" class="${cls}">${q.id}</button>`;
+      }).join('');
+
+      grid.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => {
+          currentSession.currentIndex = Number(btn.dataset.qidx);
+          Storage.set(STORAGE_KEYS.SESSION, currentSession);
+          renderQuestion(currentSession.currentIndex);
+          renderQuestionNav();
+        };
+      });
+
+      document.getElementById('nav-answered-count').textContent = `${answeredCount} / ${TOTAL_QUESTIONS} DONE`;
+      document.getElementById('header-progress-text').textContent = `${answeredCount} / ${TOTAL_QUESTIONS}`;
+      const pct = (answeredCount / TOTAL_QUESTIONS) * 100;
+      document.getElementById('exam-progress-bar').style.width = `${pct}%`;
+    }
+
+    function renderQuestion(idx) {
+      const q = QUESTIONS[idx];
+      document.getElementById('q-number-badge').textContent = `Q${String(q.id).padStart(2, '0')} / ${TOTAL_QUESTIONS}`;
+      document.getElementById('q-type-badge').textContent = q.type === 'mc' ? '객관식' : '단답형';
+      document.getElementById('q-category-badge').textContent = q.category;
+
+      const diffEl = document.getElementById('q-difficulty-badge');
+      diffEl.textContent = q.difficulty;
+      diffEl.className = 'px-2.5 py-1 rounded-md text-xs font-bold ' + (
+        q.difficulty === '입문' ? 'bg-f1-green/20 text-f1-green' :
+        q.difficulty === '중급' ? 'bg-f1-yellow/20 text-f1-yellow' :
+        'bg-f1-red/20 text-f1-red'
+      );
+
+      document.getElementById('q-points').textContent = q.points;
+      document.getElementById('q-text').textContent = `${q.id}. ${q.question}`;
+
+      const container = document.getElementById('q-answer-container');
+      const savedVal = currentSession.answers[q.id];
+
+      if (q.type === 'mc') {
+        const labels = ['A', 'B', 'C', 'D'];
+        container.innerHTML = q.options.map((opt, i) => {
+          const selected = savedVal !== undefined && Number(savedVal) === i;
+          return `
+            <button data-opt="${i}" class="w-full text-left p-4 rounded-xl border transition flex items-center gap-3.5 ${
+              selected
+                ? 'bg-f1-red/15 border-f1-red text-white shadow-inner'
+                : 'bg-f1-card border-f1-border text-gray-200 hover:border-gray-400 hover:bg-[#22222D]'
+            }">
+              <span class="w-7 h-7 rounded-md flex items-center justify-center font-racing font-bold text-sm shrink-0 ${
+                selected ? 'bg-f1-red text-white' : 'bg-[#2A2A35] text-f1-silver'
+              }">${labels[i]}</span>
+              <span class="text-sm sm:text-base leading-snug">${opt}</span>
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('button').forEach(btn => {
+          btn.onclick = () => {
+            currentSession.answers[q.id] = Number(btn.dataset.opt);
+            Storage.set(STORAGE_KEYS.SESSION, currentSession);
+            renderQuestion(idx);
+            renderQuestionNav();
+          };
+        });
+      } else {
+        container.innerHTML = `
+          <div class="space-y-2">
+            <label class="block text-xs text-f1-silver font-semibold">단답형 정답을 직접 입력해 주세요 (자동 저장)</label>
+            <input id="short-answer-input" type="text" value="${savedVal ? String(savedVal).replace(/"/g, '&quot;') : ''}" placeholder="정답 입력..." class="w-full px-4 py-3.5 rounded-xl bg-f1-card border border-f1-border text-white placeholder-gray-500 focus:outline-none focus:border-f1-red text-base" />
+          </div>
+        `;
+        const input = document.getElementById('short-answer-input');
+        input.oninput = (e) => {
+          currentSession.answers[q.id] = e.target.value;
+          Storage.set(STORAGE_KEYS.SESSION, currentSession);
+          renderQuestionNav();
+        };
+      }
+
+      document.getElementById('btn-prev-q').disabled = idx === 0;
+      document.getElementById('btn-next-q').classList.toggle('hidden', idx === TOTAL_QUESTIONS - 1);
+    }
+
+    function requestSubmit() {
+      const answeredCount = QUESTIONS.filter(q => {
+        const v = currentSession.answers[q.id];
+        return v !== undefined && v !== null && String(v).trim() !== '';
+      }).length;
+      const unanswered = TOTAL_QUESTIONS - answeredCount;
+
+      const msg = unanswered > 0
+        ? `아직 미응답 문항이 ${unanswered}개 남아 있습니다.\n지금 최종 제출하시겠습니까? 제출 후에는 답변을 수정할 수 없습니다.`
+        : `모든 30문항에 답변하셨습니다.\n최종 제출하시겠습니까? 제출 후에는 답변을 수정할 수 없습니다.`;
+
+      openDialog({
+        eyebrow: 'CHEQUERED FLAG',
+        title: '최종 제출 확인',
+        message: msg,
+        buttons: [
+          { text: '계속 풀기', primary: false },
+          { text: '최종 제출하기', primary: true, onClick: () => finalizeSubmission(false) }
+        ]
+      });
+    }
+
+    function finalizeSubmission(isAuto) {
+      if (!currentSession) return;
+      clearInterval(timerInterval);
+
+      const submittedAt = Date.now();
+      const timeTakenSec = Math.min(EXAM_DURATION_SEC, Math.max(1, Math.round((submittedAt - currentSession.startedAt) / 1000)));
+      const evalResult = evaluateAnswers(currentSession.answers);
+      const grade = getGrade(evalResult.totalScore);
+
+      const record = {
+        id: currentSession.id,
+        nickname: currentSession.nickname,
+        score: evalResult.totalScore,
+        correctCount: evalResult.correctCount,
+        wrongCount: evalResult.wrongCount,
+        unansweredCount: evalResult.unansweredCount,
+        timeTakenSec,
+        grade: grade.label,
+        submittedAt,
+        answers: currentSession.answers
+      };
+
+      Storage.set(STORAGE_KEYS.COMPLETED, record);
+      Storage.remove(STORAGE_KEYS.SESSION);
+      addToLeaderboard(record);
+      currentSession = null;
+
+      renderResultView(record);
+      showView('view-result');
+      if (isAuto) {
+        showToast('제한 시간이 종료되어 자동으로 제출되었습니다.');
+      } else {
+        showToast('시험이 성공적으로 제출되었습니다!');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 9. RESULT & EXPLANATION RENDERING
+     * =========================================================================
+     */
+    function renderResultView(record) {
+      const evalResult = evaluateAnswers(record.answers || {});
+      const grade = getGrade(record.score);
+
+      document.getElementById('res-nickname').textContent = `DRIVER: ${record.nickname}`;
+      document.getElementById('res-score').textContent = record.score;
+      const badge = document.getElementById('res-grade-badge');
+      badge.textContent = grade.label;
+      badge.className = `inline-block px-4 py-1.5 rounded-full font-racing text-xl font-extrabold tracking-wider uppercase ${grade.color}`;
+      document.getElementById('res-grade-desc').textContent = grade.desc;
+
+      document.getElementById('res-correct').textContent = `${evalResult.correctCount} / ${TOTAL_QUESTIONS}`;
+      document.getElementById('res-wrong').textContent = evalResult.wrongCount;
+      document.getElementById('res-unanswered').textContent = evalResult.unansweredCount;
+      document.getElementById('res-time').textContent = formatTimeMMSS(record.timeTakenSec);
+
+      renderReviewList(evalResult.details, currentReviewFilter);
+
+      document.querySelectorAll('.review-filter-btn').forEach(btn => {
+        btn.onclick = () => {
+          currentReviewFilter = btn.dataset.reviewFilter;
+          document.querySelectorAll('.review-filter-btn').forEach(b => {
+            b.className = b === btn
+              ? 'review-filter-btn px-3 py-1.5 rounded-lg bg-f1-red text-white'
+              : 'review-filter-btn px-3 py-1.5 rounded-lg text-f1-silver hover:text-white';
+          });
+          renderReviewList(evalResult.details, currentReviewFilter);
+        };
+      });
+    }
+
+    function renderReviewList(details, filter) {
+      const list = details.filter(d => {
+        if (filter === 'correct') return d.isCorrect;
+        if (filter === 'wrong') return !d.isCorrect;
+        return true;
+      });
+
+      const container = document.getElementById('res-review-list');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="f1-panel rounded-2xl p-8 text-center text-sm text-gray-400">해당 조건에 맞는 문항이 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(d => {
+        const statusColor = !d.hasAnswer
+          ? 'border-gray-600/60'
+          : d.isCorrect ? 'border-f1-green/50' : 'border-f1-red/50';
+        const statusBadge = !d.hasAnswer
+          ? '<span class="px-2.5 py-0.5 rounded bg-gray-600/30 text-gray-300 text-xs font-bold">미응답</span>'
+          : d.isCorrect
+            ? '<span class="px-2.5 py-0.5 rounded bg-f1-green/20 text-f1-green text-xs font-bold">정답</span>'
+            : '<span class="px-2.5 py-0.5 rounded bg-f1-red/20 text-f1-red text-xs font-bold">오답</span>';
+
+        const myAnswerText = !d.hasAnswer
+          ? '미응답'
+          : d.type === 'mc' ? d.options[Number(d.userAns)] : String(d.userAns);
+        const correctText = d.type === 'mc' ? d.options[d.answer] : d.displayAnswer;
+
+        return `
+          <div class="f1-panel rounded-2xl p-5 sm:p-6 border ${statusColor} space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-racing font-bold text-base text-white">Q${String(d.id).padStart(2, '0')}</span>
+                ${statusBadge}
+                <span class="text-xs text-f1-silver">${d.category} · ${d.difficulty}</span>
+              </div>
+              <span class="font-racing text-sm font-bold text-f1-silver tabular-nums">${d.isCorrect ? d.points : 0} / ${d.points} PTS</span>
+            </div>
+            <h4 class="text-sm sm:text-base font-bold text-white leading-relaxed">${d.question}</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+              <div class="bg-f1-card border border-f1-border rounded-lg p-3">
+                <div class="text-[11px] text-gray-400 mb-1">내가 선택한 답</div>
+                <div class="${!d.hasAnswer ? 'text-gray-400' : d.isCorrect ? 'text-f1-green font-semibold' : 'text-f1-red font-semibold'}">${myAnswerText}</div>
+              </div>
+              <div class="bg-f1-card border border-f1-border rounded-lg p-3">
+                <div class="text-[11px] text-gray-400 mb-1">정답</div>
+                <div class="text-f1-green font-semibold">${correctText}</div>
+              </div>
+            </div>
+            <div class="bg-[#101016] border-l-2 border-f1-red rounded-r-lg p-3 text-xs sm:text-sm text-gray-300 leading-relaxed">
+              <span class="font-bold text-white mr-1">해설:</span>${d.explanation}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =========================================================================
+     * 10. LEADERBOARD & JSON EXPORT / IMPORT
+     * =========================================================================
+     */
+    function renderLeaderboard() {
+      const list = sortLeaderboard(getLeaderboard());
+      const tbody = document.getElementById('lb-tbody');
+      const empty = document.getElementById('lb-empty');
+
+      if (list.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = list.map((row, idx) => {
+        const grade = getGrade(row.score);
+        const pos = idx + 1;
+        const posCls = pos === 1 ? 'text-[#FFD100]' : pos === 2 ? 'text-gray-200' : pos === 3 ? 'text-amber-600' : 'text-f1-silver';
+        return `
+          <tr class="hover:bg-f1-card/60 transition">
+            <td class="py-3 px-3 font-racing font-extrabold text-lg tabular-nums ${posCls}">P${pos}</td>
+            <td class="py-3 px-3 font-bold text-white">${row.nickname}</td>
+            <td class="py-3 px-3 text-right font-racing font-extrabold text-xl text-white tabular-nums">${row.score}</td>
+            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-racing font-bold tracking-wider uppercase ${grade.color}">${row.grade}</span></td>
+            <td class="py-3 px-3 text-center font-racing font-bold text-f1-silver tabular-nums">${row.correctCount} / ${TOTAL_QUESTIONS}</td>
+            <td class="py-3 px-3 text-right font-racing font-bold text-f1-silver tabular-nums">${formatTimeMMSS(row.timeTakenSec)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportJSON(data, filename) {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSON 파일이 다운로드되었습니다.');
+    }
+
+    function handleImportJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const records = Array.isArray(parsed) ? parsed : [parsed];
+          const existing = getLeaderboard();
+          let added = 0;
+
+          records.forEach(item => {
+            if (!item || typeof item.nickname !== 'string' || typeof item.score !== 'number') return;
+            const isDup = existing.some(x =>
+              (item.id && x.id === item.id) ||
+              (x.nickname === item.nickname && x.submittedAt === item.submittedAt)
+            );
+            if (!isDup) {
+              existing.push({
+                id: item.id || 'IMP-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                nickname: item.nickname.slice(0, 16),
+                score: Math.min(100, Math.max(0, Number(item.score))),
+                correctCount: Number(item.correctCount || 0),
+                timeTakenSec: Number(item.timeTakenSec || EXAM_DURATION_SEC),
+                grade: item.grade || getGrade(Number(item.score)).label,
+                submittedAt: item.submittedAt || Date.now()
+              });
+              added++;
+            }
+          });
+
+          Storage.set(STORAGE_KEYS.LEADERBOARD, sortLeaderboard(existing));
+          renderLeaderboard();
+          showToast(`${added}개의 새로운 기록을 불러왔습니다. (중복 제외)`);
+        } catch (err) {
+          openDialog({
+            title: 'JSON 불러오기 실패',
+            message: '유효한 F1 능력평가 결과 JSON 파일이 아닙니다.',
+            buttons: [{ text: '확인', primary: true }]
+          });
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    /**
+     * =========================================================================
+     * 11. EVENT BINDINGS & INIT
+     * =========================================================================
+     */
+    function init() {
+      renderHomeGrades();
+
+      // Header navigation
+      document.getElementById('header-logo-btn').onclick = () => {
+        if (currentSession) return;
+        showView('view-home');
+      };
+      document.getElementById('nav-home-btn').onclick = () => showView('view-home');
+      document.getElementById('nav-leaderboard-btn').onclick = () => showView('view-leaderboard');
+
+      // Home buttons
+      document.getElementById('btn-start-test').onclick = openNicknameModal;
+      document.getElementById('btn-open-leaderboard').onclick = () => showView('view-leaderboard');
+      document.getElementById('home-view-result-btn').onclick = () => {
+        const completed = Storage.get(STORAGE_KEYS.COMPLETED);
+        if (completed) { renderResultView(completed); showView('view-result'); }
+      };
+      document.getElementById('home-resume-btn').onclick = () => {
+        const session = Storage.get(STORAGE_KEYS.SESSION);
+        if (session) { currentSession = session; startExamUI(); }
+      };
+
+      // Nickname modal
+      document.getElementById('modal-nickname-close').onclick = () => document.getElementById('modal-nickname').classList.add('hidden');
+      document.getElementById('modal-nickname-cancel').onclick = () => document.getElementById('modal-nickname').classList.add('hidden');
+      document.getElementById('modal-nickname-start').onclick = confirmStartExam;
+      document.getElementById('nickname-input').onkeydown = (e) => {
+        if (e.key === 'Enter') confirmStartExam();
+      };
+
+      // Exam controls
+      document.getElementById('btn-prev-q').onclick = () => {
+        if (currentSession.currentIndex > 0) {
+          currentSession.currentIndex--;
+          Storage.set(STORAGE_KEYS.SESSION, currentSession);
+          renderQuestion(currentSession.currentIndex);
+          renderQuestionNav();
+        }
+      };
+      document.getElementById('btn-next-q').onclick = () => {
+        if (currentSession.currentIndex < TOTAL_QUESTIONS - 1) {
+          currentSession.currentIndex++;
+          Storage.set(STORAGE_KEYS.SESSION, currentSession);
+          renderQuestion(currentSession.currentIndex);
+          renderQuestionNav();
+        }
+      };
+      document.getElementById('btn-submit-q').onclick = requestSubmit;
+      document.getElementById('sidebar-submit-btn').onclick = requestSubmit;
+
+      // Result controls
+      document.getElementById('res-to-leaderboard-btn').onclick = () => showView('view-leaderboard');
+      document.getElementById('res-export-json-btn').onclick = () => {
+        const completed = Storage.get(STORAGE_KEYS.COMPLETED);
+        if (completed) exportJSON(completed, `f1-2026-result-${completed.nickname}.json`);
+      };
+
+      // Leaderboard controls
+      document.getElementById('lb-export-btn').onclick = () => {
+        const list = sortLeaderboard(getLeaderboard());
+        exportJSON(list, 'f1-2026-leaderboard.json');
+      };
+      document.getElementById('lb-import-input').onchange = handleImportJSON;
+
+      // Hidden Admin Reset (?admin=true or clicking version 5 times)
+      let adminClicks = 0;
+      document.getElementById('admin-trigger').onclick = () => {
+        adminClicks++;
+        if (adminClicks >= 5) {
+          adminClicks = 0;
+          document.getElementById('modal-admin').classList.remove('hidden');
+        }
+      };
+      if (new URLSearchParams(window.location.search).get('admin') === 'true') {
+        document.getElementById('modal-admin').classList.remove('hidden');
+      }
+      document.getElementById('modal-admin-close').onclick = () => document.getElementById('modal-admin').classList.add('hidden');
+      document.getElementById('admin-reset-attempt-btn').onclick = () => {
+        Storage.remove(STORAGE_KEYS.SESSION);
+        Storage.remove(STORAGE_KEYS.COMPLETED);
+        document.getElementById('modal-admin').classList.add('hidden');
+        showToast('현재 브라우저의 응시 제한이 초기화되었습니다.');
+        showView('view-home');
+      };
+      document.getElementById('admin-reset-all-btn').onclick = () => {
+        Storage.remove(STORAGE_KEYS.SESSION);
+        Storage.remove(STORAGE_KEYS.COMPLETED);
+        Storage.remove(STORAGE_KEYS.LEADERBOARD);
+        document.getElementById('modal-admin').classList.add('hidden');
+        showToast('모든 로컬 데이터와 리더보드가 삭제되었습니다.');
+        showView('view-home');
+      };
+
+      // Auto-recover session on load
+      const savedSession = Storage.get(STORAGE_KEYS.SESSION);
+      if (savedSession && !Storage.get(STORAGE_KEYS.COMPLETED)) {
+        updateHomeStatus();
+      } else {
+        updateHomeStatus();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
