@@ -401,10 +401,6 @@
               <button id="res-to-leaderboard-btn" class="px-5 py-2.5 rounded-xl bg-f1-red hover:bg-f1-redDark text-white font-racing text-base font-bold tracking-wider uppercase transition">
                 LEADERBOARD 보기
               </button>
-              <button id="res-export-json-btn" class="px-5 py-2.5 rounded-xl bg-f1-card hover:bg-[#242430] border border-f1-border text-white font-semibold text-sm transition flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-f1-silver" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
-                내 결과 JSON 내보내기
-              </button>
             </div>
           </div>
         </div>
@@ -434,27 +430,16 @@
       <div class="f1-panel rounded-2xl p-6 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-f1-border pb-4">
           <div>
-            <div class="text-xs font-racing tracking-widest text-f1-red uppercase font-bold">LOCAL TIMING TOWER</div>
+            <div class="text-xs font-racing tracking-widest text-f1-red uppercase font-bold">ONLINE TIMING TOWER</div>
             <h2 class="font-racing text-3xl font-extrabold uppercase tracking-wide text-white">LEADERBOARD</h2>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="lb-export-btn" class="px-4 py-2 rounded-lg bg-f1-card hover:bg-[#242430] border border-f1-border text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-f1-silver" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
-              JSON 내보내기
-            </button>
-            <label class="px-4 py-2 rounded-lg bg-f1-red hover:bg-f1-redDark text-white text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4m0 0L8 8m4-4v12"/></svg>
-              JSON 불러오기
-              <input id="lb-import-input" type="file" accept=".json,application/json" class="hidden" />
-            </label>
           </div>
         </div>
 
-        <!-- Local Disclaimer Notice -->
+        <!-- Live Leaderboard Notice -->
         <div class="rounded-xl bg-f1-card border border-f1-border px-4 py-3 text-xs text-gray-300 leading-relaxed flex gap-2.5 items-start">
-          <svg class="w-4 h-4 text-f1-yellow shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 20a8 8 0 100-16 8 8 0 000 16z"/></svg>
+          <svg class="w-4 h-4 text-f1-green shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 20a8 8 0 100-16 8 8 0 000 16z"/></svg>
           <span id="lb-disclaimer-text">
-            본 순위표는 서버 없이 브라우저(<code class="text-white">localStorage</code>)에 저장된 결과를 기준으로 표시되는 <strong class="text-white">로컬 리더보드</strong>입니다. 실제 전체 이용자의 실시간 순위가 아니며, <strong class="text-white">JSON 내보내기/불러오기</strong>를 통해 다른 참여자의 기록을 합쳐서 비교할 수 있습니다(중복 기록은 자동 제외됩니다).
+            현재 <strong class="text-f1-green">온라인 실시간 리더보드</strong>(Google Sheets 연동) 모드로 작동 중입니다. 모든 응시자의 기록이 자동으로 반영됩니다.
           </span>
         </div>
 
@@ -477,7 +462,7 @@
           </table>
         </div>
         <div id="lb-empty" class="hidden py-12 text-center text-gray-400 text-sm">
-          아직 저장된 응시 기록이 없습니다. 시험에 참여하거나 다른 사용자의 JSON 기록을 불러오세요.
+          아직 저장된 응시 기록이 없습니다. 첫 번째 기록의 주인공이 되어보세요!
         </div>
       </div>
     </section>
@@ -1701,17 +1686,6 @@
 
       // Result controls
       document.getElementById('res-to-leaderboard-btn').onclick = () => showView('view-leaderboard');
-      document.getElementById('res-export-json-btn').onclick = () => {
-        const completed = Storage.get(STORAGE_KEYS.COMPLETED);
-        if (completed) exportJSON(completed, `f1-2026-result-${completed.nickname}.json`);
-      };
-
-      // Leaderboard controls
-      document.getElementById('lb-export-btn').onclick = () => {
-        const list = sortLeaderboard(getLeaderboard());
-        exportJSON(list, 'f1-2026-leaderboard.json');
-      };
-      document.getElementById('lb-import-input').onchange = handleImportJSON;
 
       // Hidden Admin Reset (?admin=true or clicking version 5 times)
       let adminClicks = 0;
