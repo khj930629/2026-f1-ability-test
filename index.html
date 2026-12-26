@@ -453,7 +453,7 @@
         <!-- Local Disclaimer Notice -->
         <div class="rounded-xl bg-f1-card border border-f1-border px-4 py-3 text-xs text-gray-300 leading-relaxed flex gap-2.5 items-start">
           <svg class="w-4 h-4 text-f1-yellow shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 20a8 8 0 100-16 8 8 0 000 16z"/></svg>
-          <span>
+          <span id="lb-disclaimer-text">
             본 순위표는 서버 없이 브라우저(<code class="text-white">localStorage</code>)에 저장된 결과를 기준으로 표시되는 <strong class="text-white">로컬 리더보드</strong>입니다. 실제 전체 이용자의 실시간 순위가 아니며, <strong class="text-white">JSON 내보내기/불러오기</strong>를 통해 다른 참여자의 기록을 합쳐서 비교할 수 있습니다(중복 기록은 자동 제외됩니다).
           </span>
         </div>
@@ -958,6 +958,9 @@
       LEADERBOARD: 'f1_2026_test_leaderboard_v1'
     };
 
+    // 여기에 배포한 Google Apps Script 웹 앱 URL을 붙여넣으세요. (비워두면 로컬 모드로 동작)
+    const GOOGLE_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbxpyh1F-u2SNGiJmFf3ktB70hqJfuzhYTkSaot3Ams8BBe7L_RIrbET36ME_EFzYEFk/exec';
+
     const Storage = {
       get(key) {
         try {
@@ -1050,6 +1053,23 @@
       if (!exists) {
         list.push(entry);
         Storage.set(STORAGE_KEYS.LEADERBOARD, sortLeaderboard(list));
+      }
+      // Google Sheets 온라인 리더보드 전송
+      if (GOOGLE_SHEET_API_URL) {
+        fetch(GOOGLE_SHEET_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            id: entry.id,
+            nickname: entry.nickname,
+            score: entry.score,
+            correctCount: entry.correctCount,
+            timeTakenSec: entry.timeTakenSec,
+            grade: entry.grade,
+            submittedAt: entry.submittedAt
+          })
+        }).catch(() => {});
       }
     }
 
@@ -1463,28 +1483,33 @@
         const correctText = d.type === 'mc' ? d.options[d.answer] : d.displayAnswer;
 
         return `
-          <div class="f1-panel rounded-2xl p-5 sm:p-6 border ${statusColor} space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="f1-panel rounded-2xl p-5 sm:p-6 border ${statusColor} space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-f1-border">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-racing font-bold text-base text-white">Q${String(d.id).padStart(2, '0')}</span>
                 ${statusBadge}
-                <span class="text-xs text-f1-silver">${d.category} · ${d.difficulty}</span>
+                <span class="text-xs text-f1-silver bg-f1-card border border-f1-border px-2 py-0.5 rounded">${d.category}</span>
+                <span class="text-xs text-gray-400">${d.difficulty}</span>
               </div>
-              <span class="font-racing text-sm font-bold text-f1-silver tabular-nums">${d.isCorrect ? d.points : 0} / ${d.points} PTS</span>
+              <span class="font-racing font-bold text-sm text-f1-red tabular-nums">${d.isCorrect ? d.points : 0} / ${d.points} PTS</span>
             </div>
-            <h4 class="text-sm sm:text-base font-bold text-white leading-relaxed">${d.question}</h4>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
-              <div class="bg-f1-card border border-f1-border rounded-lg p-3">
-                <div class="text-[11px] text-gray-400 mb-1">내가 선택한 답</div>
-                <div class="${!d.hasAnswer ? 'text-gray-400' : d.isCorrect ? 'text-f1-green font-semibold' : 'text-f1-red font-semibold'}">${myAnswerText}</div>
+
+            <h3 class="text-base sm:text-lg font-bold text-white leading-snug">${d.id}. ${d.question}</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div class="rounded-xl bg-f1-card border border-f1-border p-3">
+                <div class="text-[11px] font-racing tracking-widest text-f1-silver uppercase mb-1">MY ANSWER</div>
+                <div class="${d.isCorrect ? 'text-f1-green' : !d.hasAnswer ? 'text-gray-400' : 'text-f1-red'} font-semibold">${myAnswerText}</div>
               </div>
-              <div class="bg-f1-card border border-f1-border rounded-lg p-3">
-                <div class="text-[11px] text-gray-400 mb-1">정답</div>
+              <div class="rounded-xl bg-f1-card border border-f1-border p-3">
+                <div class="text-[11px] font-racing tracking-widest text-f1-silver uppercase mb-1">CORRECT ANSWER</div>
                 <div class="text-f1-green font-semibold">${correctText}</div>
               </div>
             </div>
-            <div class="bg-[#101016] border-l-2 border-f1-red rounded-r-lg p-3 text-xs sm:text-sm text-gray-300 leading-relaxed">
-              <span class="font-bold text-white mr-1">해설:</span>${d.explanation}
+
+            <div class="rounded-xl bg-[#111117] border border-f1-border p-4 text-sm text-gray-300 leading-relaxed">
+              <span class="font-racing font-bold text-f1-red tracking-wider uppercase mr-2">EXPLANATION</span>
+              ${d.explanation}
             </div>
           </div>
         `;
@@ -1493,13 +1518,47 @@
 
     /**
      * =========================================================================
-     * 10. LEADERBOARD & JSON EXPORT / IMPORT
+     * 10. LEADERBOARD & JSON IMPORT/EXPORT
      * =========================================================================
      */
-    function renderLeaderboard() {
-      const list = sortLeaderboard(getLeaderboard());
+    async function renderLeaderboard() {
       const tbody = document.getElementById('lb-tbody');
       const empty = document.getElementById('lb-empty');
+      const disclaimer = document.getElementById('lb-disclaimer-text');
+
+      let list = sortLeaderboard(getLeaderboard());
+
+      if (GOOGLE_SHEET_API_URL) {
+        if (disclaimer) {
+          disclaimer.innerHTML = '현재 <strong class="text-f1-green">온라인 실시간 리더보드</strong>(Google Sheets 연동) 모드로 작동 중입니다. 모든 응시자의 기록이 자동으로 반영됩니다.';
+        }
+        try {
+          const res = await fetch(GOOGLE_SHEET_API_URL);
+          const remote = await res.json();
+          if (Array.isArray(remote)) {
+            const merged = [...list];
+            remote.forEach(item => {
+              if (!item || !item.nickname) return;
+              const isDup = merged.some(x => (item.id && x.id === item.id) || (x.nickname === item.nickname && Number(x.submittedAt) === Number(item.submittedAt)));
+              if (!isDup) {
+                merged.push({
+                  id: item.id,
+                  nickname: String(item.nickname),
+                  score: Number(item.score || 0),
+                  correctCount: Number(item.correctCount || 0),
+                  timeTakenSec: Number(item.timeTakenSec || EXAM_DURATION_SEC),
+                  grade: item.grade || getGrade(Number(item.score || 0)).label,
+                  submittedAt: Number(item.submittedAt || 0)
+                });
+              }
+            });
+            list = sortLeaderboard(merged);
+            Storage.set(STORAGE_KEYS.LEADERBOARD, list);
+          }
+        } catch (err) {
+          showToast('온라인 순위를 불러오지 못해 로컬 기록을 표시합니다.');
+        }
+      }
 
       if (list.length === 0) {
         tbody.innerHTML = '';
